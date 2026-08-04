@@ -1,2 +1,4 @@
-macvdmtool
 *.o
+macvdmtool
+build/
+macvdmtool-*.pkg

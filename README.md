@@ -23,6 +23,17 @@ Access to the serial console device on macOS Monterey (12) and Ventura (13) was 
 
 Install the XCode commandline tools and type `make`.
 
+## Packaging
+
+`make pkg` builds a macOS installer package with `pkgbuild`. It installs
+`macvdmtool` to `/usr/local/bin`, owned by root:wheel.
+
+```
+make pkg
+make pkg VERSION=1.1 PKG_ID=com.example.macvdmtool
+make pkg PKG_SIGN="Developer ID Installer: Example Inc (ABCDE12345)"
+```
+
 ## Usage
 
 Connect the two devices via their DFU ports. That's:
