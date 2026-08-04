@@ -8,7 +8,7 @@ DESTDIR ?=
 
 INSTALL := /usr/bin/install
 
-VERSION ?= 1.0
+VERSION ?= 1.0.0
 PKG_ID ?= org.asahilinux.macvdmtool
 PKG := macvdmtool-$(VERSION).pkg
 PKGROOT := build/pkgroot

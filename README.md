@@ -31,7 +31,7 @@ Intel Mac.
 
 ```
 make pkg
-make pkg VERSION=1.1 PKG_ID=com.example.macvdmtool
+make pkg VERSION=1.1.0 PKG_ID=com.example.macvdmtool
 make pkg PKG_SIGN="Developer ID Installer: Example Inc (ABCDE12345)"
 ```
 
