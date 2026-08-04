@@ -9,7 +9,7 @@ DESTDIR ?=
 INSTALL := /usr/bin/install
 
 VERSION ?= 1.0.0
-PKG_ID ?= org.asahilinux.macvdmtool
+PKG_ID ?= org.asahilinux.pkg.macvdmtool
 # The build is native, so uname -m reports what the payload actually contains.
 ARCH ?= $(shell uname -m)
 PKG := macvdmtool-$(ARCH)-$(VERSION).pkg

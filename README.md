@@ -31,7 +31,7 @@ owned by root:wheel. The package refuses to install on an Intel Mac.
 
 ```
 make pkg
-make pkg VERSION=1.1.0 PKG_ID=com.example.macvdmtool
+make pkg VERSION=1.1.0 PKG_ID=com.example.pkg.macvdmtool
 make pkg PKG_SIGN="Developer ID Installer: Example Inc (ABCDE12345)"
 ```
 
