@@ -25,9 +25,9 @@ Install the XCode commandline tools and type `make`.
 
 ## Packaging
 
-`make pkg` builds a macOS installer package. It installs `macvdmtool` to
-`/usr/local/bin`, owned by root:wheel. The package refuses to install on an
-Intel Mac.
+`make pkg` builds a macOS installer package named
+`macvdmtool-{arch}-{version}.pkg`. It installs `macvdmtool` to `/usr/local/bin`,
+owned by root:wheel. The package refuses to install on an Intel Mac.
 
 ```
 make pkg

@@ -10,7 +10,9 @@ INSTALL := /usr/bin/install
 
 VERSION ?= 1.0.0
 PKG_ID ?= org.asahilinux.macvdmtool
-PKG := macvdmtool-$(VERSION).pkg
+# The build is native, so uname -m reports what the payload actually contains.
+ARCH ?= $(shell uname -m)
+PKG := macvdmtool-$(ARCH)-$(VERSION).pkg
 PKGROOT := build/pkgroot
 # Set to a "Developer ID Installer" identity to sign the package.
 PKG_SIGN ?=
