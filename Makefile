@@ -52,6 +52,7 @@ $(PKG): macvdmtool distribution.xml
 	productbuild --distribution build/distribution.xml \
 		--package-path build/component \
 		$(if $(PKG_SIGN),--sign "$(PKG_SIGN)",) "$@"
+	openssl dgst -r -sha256 "$@" > "$@.sha256"
 
 # Notarization needs a signed package, and stapling needs the ticket, so both
 # steps run in order against the same file.
@@ -65,8 +66,10 @@ notarize:
 	xcrun notarytool submit "$(PKG)" --keychain-profile "$(NOTARY_PROFILE)" --wait
 	xcrun stapler staple "$(PKG)"
 	xcrun stapler validate "$(PKG)"
+	# Stapling rewrites the package, so the checksum from `pkg` is now stale.
+	openssl dgst -r -sha256 "$(PKG)" > "$(PKG).sha256"
 
 .PHONY: clean
 clean:
-	rm -f $(OBJS) macvdmtool macvdmtool-*.pkg
+	rm -f $(OBJS) macvdmtool macvdmtool-*.pkg macvdmtool-*.pkg.sha256
 	rm -rf build

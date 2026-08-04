@@ -27,7 +27,8 @@ Install the XCode commandline tools and type `make`.
 
 `make pkg` builds a macOS installer package named
 `macvdmtool-{arch}-{version}.pkg`. It installs `macvdmtool` to `/usr/local/bin`,
-owned by root:wheel. The package refuses to install on an Intel Mac.
+owned by root:wheel. The package refuses to install on an Intel Mac. `make pkg`
+also writes a `.sha256` sidecar beside the package.
 
 ```
 make pkg
@@ -53,7 +54,8 @@ make notarize PKG_SIGN="Developer ID Installer: Example Inc (ABCDE12345)"
 with another name.
 
 `notarize` always rebuilds the package, so it cannot submit an unsigned file
-left over from a previous `make pkg`.
+left over from a previous `make pkg`. Stapling rewrites the package, so
+`notarize` regenerates the `.sha256` sidecar afterward.
 
 ## Usage
 

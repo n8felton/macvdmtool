@@ -2,3 +2,4 @@
 macvdmtool
 build/
 macvdmtool-*.pkg
+macvdmtool-*.pkg.sha256
