@@ -14,6 +14,9 @@ PKG := macvdmtool-$(VERSION).pkg
 PKGROOT := build/pkgroot
 # Set to a "Developer ID Installer" identity to sign the package.
 PKG_SIGN ?=
+# Notarization rejects an unsigned binary, so the same team's "Developer ID
+# Application" identity signs macvdmtool. Override to use another identity.
+CODE_SIGN ?= $(subst Developer ID Installer,Developer ID Application,$(PKG_SIGN))
 # The notarytool keychain profile is named for the team ID, which is the
 # parenthesized suffix of the signing identity. Override to use another name.
 NOTARY_PROFILE ?= $(shell echo '$(PKG_SIGN)' | sed -n 's/.*(\(.*\)).*/\1/p')
@@ -36,6 +39,8 @@ pkg: $(PKG)
 $(PKG): macvdmtool distribution.xml
 	rm -rf "$(PKGROOT)" build/component
 	$(MAKE) install DESTDIR="$(PKGROOT)" PREFIX=/usr/local
+	$(if $(CODE_SIGN),codesign --force --timestamp --options=runtime \
+		--sign "$(CODE_SIGN)" "$(PKGROOT)/usr/local/bin/macvdmtool",)
 	mkdir -p build/component
 	pkgbuild --root "$(PKGROOT)" --identifier $(PKG_ID) --version $(VERSION) \
 		--install-location / --ownership recommended \
@@ -52,6 +57,7 @@ $(PKG): macvdmtool distribution.xml
 notarize:
 	@test -n "$(PKG_SIGN)" || { echo "set PKG_SIGN; notarization needs a signed package" >&2; exit 1; }
 	@test -n "$(NOTARY_PROFILE)" || { echo "no team ID in PKG_SIGN; set NOTARY_PROFILE" >&2; exit 1; }
+	@test -n "$(CODE_SIGN)" || { echo "set CODE_SIGN; notarization needs a signed binary" >&2; exit 1; }
 	rm -f "$(PKG)"
 	$(MAKE) $(PKG) PKG_SIGN="$(PKG_SIGN)"
 	xcrun notarytool submit "$(PKG)" --keychain-profile "$(NOTARY_PROFILE)" --wait
