@@ -28,11 +28,19 @@ install: macvdmtool
 .PHONY: pkg
 pkg: $(PKG)
 
-$(PKG): macvdmtool
-	rm -rf "$(PKGROOT)"
+# The distribution wrapper refuses to install on Intel. pkgbuild alone cannot
+# express that check, so the component package is built first, then wrapped.
+$(PKG): macvdmtool distribution.xml
+	rm -rf "$(PKGROOT)" build/component
 	$(MAKE) install DESTDIR="$(PKGROOT)" PREFIX=/usr/local
+	mkdir -p build/component
 	pkgbuild --root "$(PKGROOT)" --identifier $(PKG_ID) --version $(VERSION) \
 		--install-location / --ownership recommended \
+		build/component/macvdmtool-component.pkg
+	sed -e 's/__PKG_ID__/$(PKG_ID)/g' -e 's/__VERSION__/$(VERSION)/g' \
+		distribution.xml > build/distribution.xml
+	productbuild --distribution build/distribution.xml \
+		--package-path build/component \
 		$(if $(PKG_SIGN),--sign "$(PKG_SIGN)",) "$@"
 
 .PHONY: clean

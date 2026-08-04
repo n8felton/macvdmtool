@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>macvdmtool</title>
+    <!-- Both architectures run the installer natively. Without x86_64 an Intel
+         Mac reports a generic error instead of the message below. -->
+    <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+    <installation-check script="check_apple_silicon()"/>
+    <script>
+function check_apple_silicon() {
+    if (system.sysctl('hw.optional.arm64') == '1')
+        return true;
+    my.result.title = 'Apple Silicon Required';
+    my.result.message = 'macvdmtool needs an Apple Silicon Mac. This Mac uses an Intel processor.';
+    my.result.type = 'Fatal';
+    return false;
+}
+    </script>
+    <choices-outline>
+        <line choice="default"/>
+    </choices-outline>
+    <choice id="default" visible="false">
+        <pkg-ref id="__PKG_ID__"/>
+    </choice>
+    <pkg-ref id="__PKG_ID__" version="__VERSION__" auth="root">macvdmtool-component.pkg</pkg-ref>
+</installer-gui-script>
