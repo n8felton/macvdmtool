@@ -14,6 +14,8 @@ PKG := macvdmtool-$(VERSION).pkg
 PKGROOT := build/pkgroot
 # Set to a "Developer ID Installer" identity to sign the package.
 PKG_SIGN ?=
+# Set to a notarytool keychain profile name. See `notarytool store-credentials`.
+NOTARY_PROFILE ?=
 
 all: macvdmtool
 
@@ -42,6 +44,18 @@ $(PKG): macvdmtool distribution.xml
 	productbuild --distribution build/distribution.xml \
 		--package-path build/component \
 		$(if $(PKG_SIGN),--sign "$(PKG_SIGN)",) "$@"
+
+# Notarization needs a signed package, and stapling needs the ticket, so both
+# steps run in order against the same file.
+.PHONY: notarize
+notarize:
+	@test -n "$(NOTARY_PROFILE)" || { echo "set NOTARY_PROFILE (see notarytool store-credentials)" >&2; exit 1; }
+	@test -n "$(PKG_SIGN)" || { echo "set PKG_SIGN; notarization needs a signed package" >&2; exit 1; }
+	rm -f "$(PKG)"
+	$(MAKE) $(PKG) PKG_SIGN="$(PKG_SIGN)"
+	xcrun notarytool submit "$(PKG)" --keychain-profile "$(NOTARY_PROFILE)" --wait
+	xcrun stapler staple "$(PKG)"
+	xcrun stapler validate "$(PKG)"
 
 .PHONY: clean
 clean:
