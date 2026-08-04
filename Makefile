@@ -14,8 +14,9 @@ PKG := macvdmtool-$(VERSION).pkg
 PKGROOT := build/pkgroot
 # Set to a "Developer ID Installer" identity to sign the package.
 PKG_SIGN ?=
-# Set to a notarytool keychain profile name. See `notarytool store-credentials`.
-NOTARY_PROFILE ?=
+# The notarytool keychain profile is named for the team ID, which is the
+# parenthesized suffix of the signing identity. Override to use another name.
+NOTARY_PROFILE ?= $(shell echo '$(PKG_SIGN)' | sed -n 's/.*(\(.*\)).*/\1/p')
 
 all: macvdmtool
 
@@ -49,8 +50,8 @@ $(PKG): macvdmtool distribution.xml
 # steps run in order against the same file.
 .PHONY: notarize
 notarize:
-	@test -n "$(NOTARY_PROFILE)" || { echo "set NOTARY_PROFILE (see notarytool store-credentials)" >&2; exit 1; }
 	@test -n "$(PKG_SIGN)" || { echo "set PKG_SIGN; notarization needs a signed package" >&2; exit 1; }
+	@test -n "$(NOTARY_PROFILE)" || { echo "no team ID in PKG_SIGN; set NOTARY_PROFILE" >&2; exit 1; }
 	rm -f "$(PKG)"
 	$(MAKE) $(PKG) PKG_SIGN="$(PKG_SIGN)"
 	xcrun notarytool submit "$(PKG)" --keychain-profile "$(NOTARY_PROFILE)" --wait

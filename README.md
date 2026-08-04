@@ -36,19 +36,21 @@ make pkg PKG_SIGN="Developer ID Installer: Example Inc (ABCDE12345)"
 ```
 
 To distribute the package, sign it, notarize it, and staple the ticket. Store
-the notary credentials once:
+the notary credentials once, and name the profile for the team ID:
 
 ```
-xcrun notarytool store-credentials macvdmtool-notary \
+xcrun notarytool store-credentials ABCDE12345 \
     --apple-id you@example.com --team-id ABCDE12345
 ```
 
 Then build, submit, and staple in one step:
 
 ```
-make notarize PKG_SIGN="Developer ID Installer: Example Inc (ABCDE12345)" \
-    NOTARY_PROFILE=macvdmtool-notary
+make notarize PKG_SIGN="Developer ID Installer: Example Inc (ABCDE12345)"
 ```
+
+`NOTARY_PROFILE` defaults to the team ID in `PKG_SIGN`. Set it to use a profile
+with another name.
 
 `notarize` always rebuilds the package, so it cannot submit an unsigned file
 left over from a previous `make pkg`.
